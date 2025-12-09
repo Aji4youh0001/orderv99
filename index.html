@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XINNDESAINER — Desain Logo & Website Premium</title>
+
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #040010;
+    color: white;
+  }
+
+  /* NAVIGASI */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: rgba(0,0,0,0.4);
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    backdrop-filter: blur(6px);
+    z-index: 100;
+  }
+
+  nav a {
+    color: white;
+    margin-left: 15px;
+    text-decoration: none;
+    font-weight: bold;
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    padding: 120px 20px 60px;
+  }
+
+  header h1 {
+    font-size: 48px;
+    text-shadow: 0 0 10px cyan;
+  }
+
+  .subtitle {
+    color: #b0b0b0;
+    font-size: 18px;
+  }
+
+  /* CONTAINER */
+  .container {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 20px;
+  }
+
+  /* GRID PRODUK */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.05);
+    padding: 18px;
+    border-radius: 12px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .price {
+    margin: 10px 0;
+    color: cyan;
+    font-weight: bold;
+    font-size: 18px;
+  }
+
+  .btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    background: linear-gradient(90deg, cyan, magenta);
+    font-weight: bold;
+  }
+
+  /* ORDER FORM */
+  .order-box {
+    background: rgba(255,255,255,0.05);
+    padding: 20px;
+    border-radius: 12px;
+  }
+
+  input, textarea, select {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    background: rgba(0,0,0,0.4);
+    border: none;
+    color: white;
+    margin-top: 6px;
+    margin-bottom: 12px;
+  }
+
+  footer {
+    text-align: center;
+    color: #aaa;
+    padding: 30px;
+  }
+</style>
+
+</head>
+<body>
+
+<nav>
+  <div style="font-size:22px;font-weight:bold;color:cyan;">XINNDESAINER</div>
+  <div>
+    <a href="#produk">Produk</a>
+    <a href="#paketWeb">Paket Website</a>
+    <a href="#portfolio">Portfolio</a>
+    <a href="#orderWeb">Order Website</a>
+  </div>
+</nav>
+
+<header>
+  <h1 id="heroTitle">XINNDESAINER</h1>
+  <p class="subtitle" id="heroSub">
+    Jasa desain logo & website profesional — harga terjangkau!
+  </p>
+</header>
+
+<!-- ====================== PRODUK DESAIN LOGO ====================== -->
+<section class="container" id="produk">
+  <h2>Paket Desain Logo</h2>
+  <div class="grid" id="logoGrid"></div>
+</section>
+
+<!-- ====================== PRODUK WEBSITE ====================== -->
+<section class="container" id="paketWeb">
+  <h2>Paket Pembuatan Website</h2>
+  <div class="grid" id="webGrid"></div>
+</section>
+
+<!-- ====================== PORTFOLIO ====================== -->
+<section class="container" id="portfolio">
+  <h2>Portfolio</h2>
+  <div class="grid" id="portfolioGrid"></div>
+</section>
+
+<!-- ====================== ORDER WEBSITE ====================== -->
+<section class="container" id="orderWeb">
+  <h2>Form Pemesanan Website</h2>
+
+  <div class="order-box">
+    <label>Nama Anda</label>
+    <input id="namaWeb" type="text">
+
+    <label>Nama Brand / Toko</label>
+    <input id="brandWeb" type="text">
+
+    <label>Pilih Paket Website</label>
+    <select id="paketWebSelect"></select>
+
+    <label>Fitur Tambahan</label>
+    <textarea id="fiturWeb"></textarea>
+
+    <label>Catatan</label>
+    <textarea id="catatanWeb"></textarea>
+
+    <button class="btn" onclick="pesanWebsite()">Kirim via WhatsApp</button>
+  </div>
+</section>
+
+<footer>
+  © <span id="year"></span> XINNDESAINER
+</footer>
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<script>
+/* =========================
+   FIREBASE CONFIG
+   ========================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyB4L9CUFN049AytK8b3xxT-qC7WPVcagOw",
+  authDomain: "xinndesainer-web.firebaseapp.com",
+  databaseURL: "https://xinndesainer-web-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "xinndesainer-web",
+  storageBucket: "xinndesainer-web.firebasestorage.app",
+  messagingSenderId: "149928716168",
+  appId: "1:149928716168:web:80e99e60fb8531f0e4bc3d",
+  measurementId: "G-1GWM4KV6T2"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// Tahun footer
+document.getElementById("year").textContent = new Date().getFullYear();
+
+
+/* =========================
+   LOAD PAKET DESAIN LOGO
+   ========================= */
+db.ref("web/harga").on("value", snap => {
+  const h = snap.val() || { express: 2000, basic: 5000, premium: 7000 };
+
+  const logoGrid = document.getElementById("logoGrid");
+  logoGrid.innerHTML = `
+    <div class="card">
+      <h3>Paket Express</h3>
+      <div class="price">Rp ${h.express}</div>
+      <button class="btn" onclick="location.href='#orderWeb'">Pesan</button>
+    </div>
+    <div class="card">
+      <h3>Paket Basic</h3>
+      <div class="price">Rp ${h.basic}</div>
+      <button class="btn" onclick="location.href='#orderWeb'">Pesan</button>
+    </div>
+    <div class="card">
+      <h3>Paket Premium</h3>
+      <div class="price">Rp ${h.premium}</div>
+      <button class="btn" onclick="location.href='#orderWeb'">Pesan</button>
+    </div>
+  `;
+});
+
+
+/* =========================
+   LOAD PAKET WEBSITE (DARI ADMIN)
+   ========================= */
+db.ref("web/hargaWeb").on("value", snap => {
+  const w = snap.val() || {
+    landing: 20000,
+    toko: 50000,
+    portfolio: 30000,
+    company: 45000
+  };
+
+  const webGrid = document.getElementById("webGrid");
+  const paketWebSelect = document.getElementById("paketWebSelect");
+
+  webGrid.innerHTML = `
+    <div class="card">
+      <h3>Landing Page</h3>
+      <div class="price">Rp ${w.landing}</div>
+      <button class="btn" onclick="location.href='#orderWeb'">Pilih Paket</button>
+    </div>
+    <div class="card">
+      <h3>Toko Online</h3>
+      <div class="price">Rp ${w.toko}</div>
+      <button class="btn" onclick="location.href='#orderWeb'">Pilih Paket</button>
+    </div>
+    <div class="card">
+      <h3>Portfolio</h3>
+      <div class="price">Rp ${w.portfolio}</div>
+      <button class="btn" onclick="location.href='#orderWeb'">Pilih Paket</button>
+    </div>
+    <div class="card">
+      <h3>Company Profile</h3>
+      <div class="price">Rp ${w.company}</div>
+      <button class="btn" onclick="location.href='#orderWeb'">Pilih Paket</button>
+    </div>
+  `;
+
+  paketWebSelect.innerHTML = `
+    <option value="Landing Page (${w.landing})">Landing Page — Rp ${w.landing}</option>
+    <option value="Toko Online (${w.toko})">Toko Online — Rp ${w.toko}</option>
+    <option value="Portfolio (${w.portfolio})">Portfolio — Rp ${w.portfolio}</option>
+    <option value="Company Profile (${w.company})">Company Profile — Rp ${w.company}</option>
+  `;
+});
+
+
+/* =========================
+   LOAD PORTFOLIO
+   ========================= */
+db.ref("web/portfolio").on("value", snap => {
+  const data = snap.val() || {};
+  const portfolioGrid = document.getElementById("portfolioGrid");
+
+  portfolioGrid.innerHTML = "";
+
+  Object.values(data).forEach(url => {
+    portfolioGrid.innerHTML += `
+      <div class="card">
+        <img src="${url}" style="width:100%;border-radius:10px">
+      </div>
+    `;
+  });
+});
+
+
+/* =========================
+   NOMOR WHATSAPP DINAMIS
+   ========================= */
+let nomorWA = "6287867162459";
+
+db.ref("web/nomorWA").on("value", snap => {
+  nomorWA = snap.val() || "6287867162459";
+});
+
+
+/* =========================
+   SUBMIT ORDER WEBSITE
+   ========================= */
+function pesanWebsite() {
+  const nama = document.getElementById("namaWeb").value;
+  const brand = document.getElementById("brandWeb").value;
+  const paket = document.getElementById("paketWebSelect").value;
+  const fitur = document.getElementById("fiturWeb").value;
+  const catatan = document.getElementById("catatanWeb").value;
+
+  if (!nama || !brand) {
+    alert("Nama dan brand harus diisi!");
+    return;
+  }
+
+  const pesan = `
+Halo Admin,
+Saya ingin memesan WEBSITE.
+
+Nama: ${nama}
+Brand: ${brand}
+Paket Website: ${paket}
+
+Fitur Tambahan:
+${fitur}
+
+Catatan:
+${catatan}
+`;
+
+  // buka WhatsApp
+  window.open(
+    `https://wa.me/${nomorWA}?text=${encodeURIComponent(pesan)}`,
+    "_blank"
+  );
+
+  // simpan order ke firebase
+  db.ref("ordersWebsite").push({
+    nama,
+    brand,
+    paket,
+    fitur,
+    catatan,
+    waktu: Date.now()
+  });
+}
+</script>
+
+</body>
+</html>
